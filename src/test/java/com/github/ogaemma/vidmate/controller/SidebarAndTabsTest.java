@@ -127,8 +127,8 @@ class SidebarAndTabsTest extends AppTest {
     @Test
     void factoryRejectsUnknownControllers() {
         start();
-        var factory = onFx(() -> new ControllerFactory(volumeService, themeService, searchService, previewService,
-                null));
+        var factory = onFx(() -> new ControllerFactory(volumeService, themeService, searchService, searchHistory,
+                previewService, null));
 
         assertThrows(IllegalArgumentException.class, () -> factory.call(String.class));
     }

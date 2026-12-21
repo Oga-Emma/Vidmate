@@ -7,6 +7,7 @@ import com.github.ogaemma.vidmate.model.SearchRequest;
 import com.github.ogaemma.vidmate.model.SearchScope;
 import com.github.ogaemma.vidmate.service.DesktopService;
 import com.github.ogaemma.vidmate.service.FileSearchService;
+import com.github.ogaemma.vidmate.service.SearchHistory;
 import com.github.ogaemma.vidmate.service.SearchListener;
 import com.github.ogaemma.vidmate.service.VolumeService;
 import com.github.ogaemma.vidmate.view.BreadcrumbBar;
@@ -81,6 +82,7 @@ public class ExplorerController implements FileActions {
     @FXML private Label searchStatusLabel;
 
     private final FileSearchService searchService;
+    private final SearchHistory searchHistory;
     private final DesktopService desktopService;
     private final Executor executor;
     private TabNavigator tabNavigator;
@@ -104,8 +106,9 @@ public class ExplorerController implements FileActions {
     private final PauseTransition progressBarDelay = new PauseTransition(PROGRESS_BAR_DELAY);
 
     ExplorerController(VolumeService volumeService, FileSearchService searchService,
-                       DesktopService desktopService, Executor executor) {
+                       SearchHistory searchHistory, DesktopService desktopService, Executor executor) {
         this.searchService = searchService;
+        this.searchHistory = searchHistory;
         this.desktopService = desktopService;
         this.executor = executor;
         this.searchScope = Bindings.createObjectBinding(
@@ -130,6 +133,7 @@ public class ExplorerController implements FileActions {
     @FXML
     private void initialize() {
         sidebarController.setOnOpenVolume(volume -> openFolders(List.of(volume.getBrowseRoot())));
+        sidebarController.setOnSearchAgain(this::searchHereOrInNewTab);
         detailsController.setActions(this);
         breadcrumbBar.setOnNavigate(folder -> openFolders(List.of(folder)));
         progressBarDelay.setOnFinished(event -> progressBar.setVisible(true));
@@ -253,7 +257,11 @@ public class ExplorerController implements FileActions {
         }
 
         var deep = deepSearchCheck.isSelected();
-        var request = new SearchRequest(query, searchScope.get().rootsFor(deep), deep, videosOnlyCheck.isSelected());
+        searchHereOrInNewTab(
+                new SearchRequest(query, searchScope.get().rootsFor(deep), deep, videosOnlyCheck.isSelected()));
+    }
+
+    private void searchHereOrInNewTab(SearchRequest request) {
         if (newTabCheck.isSelected()) {
             tabNavigator.searchInNewTab(request);
         } else {
@@ -270,6 +278,7 @@ public class ExplorerController implements FileActions {
     }
 
     void search(SearchRequest request) {
+        searchHistory.add(request);
         searchTextField.setText(request.query());
         deepSearchCheck.setSelected(request.deep());
         videosOnlyCheck.setSelected(request.videosOnly());
@@ -406,8 +415,7 @@ public class ExplorerController implements FileActions {
     private void showSearchHeader(SearchRequest request) {
         shownQuery.set(request.query().strip());
         folderTitleLabel.setText("Results for “" + request.query() + "”");
-        folderSubtitleLabel.setText((request.deep() ? "Deep search in " : "Top level of ")
-                + FileNames.describe(request.roots()) + (request.videosOnly() ? ", videos only" : ""));
+        folderSubtitleLabel.setText(request.description());
         showBreadcrumb(true);
     }
 

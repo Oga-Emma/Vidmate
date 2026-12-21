@@ -134,6 +134,10 @@
 }
 .drive-list .list-cell:hover { -fx-background-color: -c-surface; }
 .drive-list .list-cell:selected { -fx-background-color: -c-surface-2; }
+.recent-list .list-cell { -fx-cursor: hand; }
+.recent-list .list-cell:selected { -fx-background-color: transparent; } /* a click searches, it doesn't select */
+.recent-list .list-cell:filled:hover { -fx-background-color: -c-surface; }
+.recent-list .list-cell:empty { -fx-cursor: default; }
 .drive-list .list-cell:empty, .content-list .list-cell:empty { -fx-background-color: transparent; }
 .drive-cell { -fx-spacing: 10; -fx-alignment: center-left; }
 .check-box { -fx-text-fill: -c-text; -fx-cursor: hand; }

@@ -3,6 +3,7 @@ package com.github.ogaemma.vidmate.controller;
 import com.github.ogaemma.vidmate.service.DesktopService;
 import com.github.ogaemma.vidmate.service.FileSearchService;
 import com.github.ogaemma.vidmate.service.PreviewService;
+import com.github.ogaemma.vidmate.service.SearchHistory;
 import com.github.ogaemma.vidmate.service.ThemeService;
 import com.github.ogaemma.vidmate.service.VolumeService;
 import javafx.util.Callback;
@@ -16,6 +17,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     private final VolumeService volumeService;
     private final ThemeService themeService;
     private final FileSearchService searchService;
+    private final SearchHistory searchHistory;
     private final PreviewService previewService;
     private final DesktopService desktopService;
 
@@ -24,15 +26,16 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
             Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory());
 
     public ControllerFactory() {
-        this(new VolumeService(), new ThemeService(), new FileSearchService(), new PreviewService(),
-                new DesktopService());
+        this(new VolumeService(), new ThemeService(), new FileSearchService(), new SearchHistory(),
+                new PreviewService(), new DesktopService());
     }
 
     public ControllerFactory(VolumeService volumeService, ThemeService themeService, FileSearchService searchService,
-                             PreviewService previewService, DesktopService desktopService) {
+                             SearchHistory searchHistory, PreviewService previewService, DesktopService desktopService) {
         this.volumeService = volumeService;
         this.themeService = themeService;
         this.searchService = searchService;
+        this.searchHistory = searchHistory;
         this.previewService = previewService;
         this.desktopService = desktopService;
         volumeService.refresh();
@@ -41,9 +44,9 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     @Override
     public Object call(Class<?> type) {
         if (type == MainController.class) return new MainController(this, themeService);
-        if (type == SidebarController.class) return new SidebarController(volumeService, themeService);
+        if (type == SidebarController.class) return new SidebarController(volumeService, themeService, searchHistory);
         if (type == ExplorerController.class) {
-            return new ExplorerController(volumeService, searchService, desktopService, executor);
+            return new ExplorerController(volumeService, searchService, searchHistory, desktopService, executor);
         }
         if (type == DetailsController.class) {
             return new DetailsController(searchService, previewService, executor);
