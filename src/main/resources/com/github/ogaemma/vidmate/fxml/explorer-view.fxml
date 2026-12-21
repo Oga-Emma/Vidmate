@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.github.ogaemma.vidmate.view.BreadcrumbBar?>
+<?import com.github.ogaemma.vidmate.view.FavouritesMenu?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
@@ -48,13 +49,14 @@
                                     <graphic><FontIcon iconLiteral="fth-x" iconSize="14" /></graphic>
                                     <tooltip><Tooltip text="Clear search" /></tooltip>
                                 </Button>
+                                <FavouritesMenu fx:id="favouritesMenu" minWidth="-Infinity" />
                             </children>
                         </HBox>
                         <CheckBox fx:id="deepSearchCheck" selected="true" mnemonicParsing="false" text="Deep search" minWidth="-Infinity">
                             <tooltip><Tooltip text="Search every subfolder of the checked volumes, instead of just the open folder" /></tooltip>
                         </CheckBox>
                         <CheckBox fx:id="videosOnlyCheck" selected="true" mnemonicParsing="false" text="Videos only" minWidth="-Infinity">
-                            <tooltip><Tooltip text="Show only videos, and folders whose name matches" /></tooltip>
+                            <tooltip><Tooltip text="Show only videos and matching folders. Folders with fewer than 5 videos show those videos instead" /></tooltip>
                         </CheckBox>
                         <CheckBox fx:id="newTabCheck" mnemonicParsing="false" text="New tab" minWidth="-Infinity">
                             <tooltip><Tooltip text="Show the results in a new tab" /></tooltip>

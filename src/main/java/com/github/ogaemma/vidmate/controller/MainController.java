@@ -4,7 +4,6 @@ import com.github.ogaemma.vidmate.model.FileItem;
 import com.github.ogaemma.vidmate.model.SearchRequest;
 import com.github.ogaemma.vidmate.service.ThemeService;
 import com.github.ogaemma.vidmate.view.ViewLoader;
-import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -71,9 +70,8 @@ public class MainController implements TabNavigator {
         ExplorerController explorer = loader.getController();
         explorer.setTabNavigator(this);
         // Named after the search while showing its results.
-        var query = explorer.shownQueryProperty();
-        tab.textProperty().bind(Bindings.when(query.isEmpty())
-                .then(name.isBlank() ? nextTabName() : name).otherwise(query));
+        var ownName = name.isBlank() ? nextTabName() : name;
+        tab.textProperty().bind(explorer.shownSearchProperty().map(SearchRequest::query).orElse(ownName));
         tab.setClosable(closable);
         tab.setOnClosed(event -> explorer.dispose());
 

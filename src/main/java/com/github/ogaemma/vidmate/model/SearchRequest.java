@@ -10,4 +10,15 @@ import java.util.List;
  * @param deep  true to walk every subfolder of the roots, false for only what is directly inside them
  */
 public record SearchRequest(String query, List<File> roots, boolean deep, boolean videosOnly) {
+
+    public SearchRequest {
+        query = query.strip();
+        roots = List.copyOf(roots);
+    }
+
+    /** Where and how it searches, such as "Deep search in Movies, videos only". */
+    public String description() {
+        return (deep ? "Deep search in " : "Top level of ") + FileNames.describe(roots)
+                + (videosOnly ? ", videos only" : "");
+    }
 }

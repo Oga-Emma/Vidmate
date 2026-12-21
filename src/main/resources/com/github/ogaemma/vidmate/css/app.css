@@ -134,6 +134,10 @@
 }
 .drive-list .list-cell:hover { -fx-background-color: -c-surface; }
 .drive-list .list-cell:selected { -fx-background-color: -c-surface-2; }
+.recent-list .list-cell { -fx-cursor: hand; }
+.recent-list .list-cell:selected { -fx-background-color: transparent; } /* a click searches, it doesn't select */
+.recent-list .list-cell:filled:hover { -fx-background-color: -c-surface; }
+.recent-list .list-cell:empty { -fx-cursor: default; }
 .drive-list .list-cell:empty, .content-list .list-cell:empty { -fx-background-color: transparent; }
 .drive-cell { -fx-spacing: 10; -fx-alignment: center-left; }
 .check-box { -fx-text-fill: -c-text; -fx-cursor: hand; }
@@ -213,6 +217,26 @@
     -fx-highlight-fill: -c-accent;
 }
 .search-box .button { -fx-padding: 4; -fx-min-width: 24; -fx-min-height: 24; }
+
+/* favourites */
+.favourites-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.favourites-button > .label { -fx-padding: 4 2 4 5; }
+.favourites-button > .arrow-button { -fx-padding: 4 5 4 2; }
+.favourites-button > .arrow-button > .arrow { -fx-background-color: -c-subtle; -fx-padding: 2 3.5; }
+.favourites-button:hover, .favourites-button:showing { -fx-background-color: -c-surface; }
+.favourites-button:focused { -fx-border-color: -c-accent; }
+.favourites-button:saved > .label .ikonli-font-icon { -fx-icon-color: -c-accent; }
+.favourite-row { -fx-alignment: center-left; -fx-spacing: 10; -fx-pref-width: 300; }
+.context-menu .menu-item .label.favourite-place { -fx-text-fill: -c-subtle; -fx-font-size: 11px; }
+.favourite-row .button.icon-button { -fx-padding: 4; -fx-min-width: 24; -fx-min-height: 24; }
+.favourite-row .button.ghost:hover { -fx-background-color: -c-border-2; }
 
 /* ---------------------------------------------------------------- table -- */
 

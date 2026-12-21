@@ -256,12 +256,21 @@ class ExplorerTest extends AppTest {
     @Test
     void searchHitsOpenInANewTabToKeepTheResults() {
         start();
-        search("series", true, true, false);
+        search("series", true, false, false);
         waitForFiles("Series");
 
         runOnFx(() -> doubleClick(row("Series")));
 
         assertEquals(List.of("series", "Series", "+"), tabNames());
+        waitForFiles("clip 3.mkv");
+    }
+
+    @Test
+    void searchForVideosPicksThemOutOfASmallFolder() {
+        start();
+
+        search("series", true, true, false);
+
         waitForFiles("clip 3.mkv");
     }
 

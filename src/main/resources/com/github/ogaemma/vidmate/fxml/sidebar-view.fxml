@@ -40,9 +40,26 @@
             </children>
         </HBox>
 
-        <ListView fx:id="externalDriveList" styleClass="drive-list" fixedCellSize="60.0" VBox.vgrow="ALWAYS">
+        <ListView fx:id="externalDriveList" styleClass="drive-list" fixedCellSize="60.0" prefHeight="120.0" minHeight="60.0" VBox.vgrow="ALWAYS">
             <placeholder>
                 <Label text="No external drives connected" styleClass="subtle" />
+            </placeholder>
+        </ListView>
+
+        <HBox styleClass="section-header">
+            <children>
+                <Label text="RECENT SEARCHES" styleClass="section-title" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="clearSearchesButton" mnemonicParsing="false" onAction="#handleClearSearches" accessibleText="Clear recent searches" styleClass="ghost, icon-button">
+                    <graphic><FontIcon iconLiteral="fth-trash-2" iconSize="14" /></graphic>
+                    <tooltip><Tooltip text="Clear recent searches" /></tooltip>
+                </Button>
+            </children>
+        </HBox>
+
+        <ListView fx:id="recentSearchList" styleClass="drive-list, recent-list" fixedCellSize="32.0" minHeight="32.0" VBox.vgrow="SOMETIMES">
+            <placeholder>
+                <Label text="No searches yet" styleClass="subtle" />
             </placeholder>
         </ListView>
 

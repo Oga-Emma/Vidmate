@@ -2,10 +2,12 @@ package com.github.ogaemma.vidmate.controller;
 
 import com.github.ogaemma.vidmate.model.Volume;
 import javafx.css.PseudoClass;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.input.MouseButton;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +59,29 @@ class SidebarAndTabsTest extends AppTest {
 
         openVolume("A");
         assertEquals("A", text("#folderTitleLabel"));
+    }
+
+    @Test
+    void everyPartOfARowOpensTheVolume() {
+        start();
+        var parts = onFx(() -> volumeCell("A").lookupAll("*").stream()
+                .filter(it -> !it.isMouseTransparent() && it.lookup(".check-box") == null && !ignoresClicks(it))
+                .toList());
+        assertTrue(parts.size() > 3);
+
+        for (var part : parts) {
+            openVolume("B");
+            assertEquals("B", text("#folderTitleLabel"));
+            runOnFx(() -> click(part));
+            assertEquals("A", text("#folderTitleLabel"), "clicked " + part);
+        }
+    }
+
+    private static boolean ignoresClicks(Node node) {
+        for (var it = node; it != null; it = it.getParent()) {
+            if (it instanceof CheckBox || it instanceof ProgressBar bar && bar.isMouseTransparent()) return true;
+        }
+        return false;
     }
 
     @Test
@@ -127,8 +152,8 @@ class SidebarAndTabsTest extends AppTest {
     @Test
     void factoryRejectsUnknownControllers() {
         start();
-        var factory = onFx(() -> new ControllerFactory(volumeService, themeService, searchService, previewService,
-                null));
+        var factory = onFx(() -> new ControllerFactory(volumeService, themeService, searchService, searchHistory,
+                favouriteSearches, previewService, null));
 
         assertThrows(IllegalArgumentException.class, () -> factory.call(String.class));
     }
