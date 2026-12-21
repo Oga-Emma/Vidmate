@@ -56,7 +56,7 @@
                             <tooltip><Tooltip text="Search every subfolder of the checked volumes, instead of just the open folder" /></tooltip>
                         </CheckBox>
                         <CheckBox fx:id="videosOnlyCheck" selected="true" mnemonicParsing="false" text="Videos only" minWidth="-Infinity">
-                            <tooltip><Tooltip text="Show only videos and matching folders. Folders with fewer than 5 videos show those videos instead" /></tooltip>
+                            <tooltip><Tooltip text="Show only videos, and folders whose name matches" /></tooltip>
                         </CheckBox>
                         <CheckBox fx:id="newTabCheck" mnemonicParsing="false" text="New tab" minWidth="-Infinity">
                             <tooltip><Tooltip text="Show the results in a new tab" /></tooltip>

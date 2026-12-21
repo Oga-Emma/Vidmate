@@ -50,17 +50,9 @@ public record FileItem(File file, String name, String sortKey, boolean directory
 
     /** Lower-case extension without the dot, or "" for folders and files without one. */
     public String extension() {
-        return directory ? "" : extensionOf(name);
-    }
-
-    private static String extensionOf(String name) {
+        if (directory) return "";
         int dot = name.lastIndexOf('.');
         return dot > 0 && dot < name.length() - 1 ? name.substring(dot + 1).toLowerCase(Locale.ROOT) : "";
-    }
-
-    /** Tells by the name alone, without reading anything from disk. */
-    public static boolean isVideo(File file) {
-        return VIDEO_EXTENSIONS.contains(extensionOf(file.getName()));
     }
 
     public boolean isVideo() {

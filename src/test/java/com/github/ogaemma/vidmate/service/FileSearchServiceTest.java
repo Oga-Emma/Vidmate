@@ -40,59 +40,10 @@ class FileSearchServiceTest {
     }
 
     @Test
-    void videosOnlyLeavesOutOtherMatchingFiles() throws IOException {
-        create("x/inception.txt", "x/inception trailer.mp4");
+    void videosOnlyKeepsVideosAndMatchingFolders() throws IOException {
+        create("x/Inception/movie.mkv", "x/inception.txt", "x/inception trailer.mp4");
 
-        assertEquals(Set.of("inception trailer.mp4"), deep("inception", true));
-    }
-
-    @Test
-    void matchingFolderWithFewerThanFiveVideosIsReplacedByThem() throws IOException {
-        create("x/Inception/movie.mkv", "x/Inception/cover.jpg", "x/Inception/notes.txt",
-                "x/Inception/extras/making of.mp4", "x/Inception/extras/.hidden.mp4", "x/Inception/cd/3.avi",
-                "x/Inception/cd/4.avi");
-
-        assertEquals(Set.of("movie.mkv", "making of.mp4", "3.avi", "4.avi"), deep("inception", true));
-        assertEquals(Set.of("Inception"), deep("inception", false));
-        assertTrue(deepHits("inception", true).stream().allMatch(FileItem::fromSearch));
-    }
-
-    @Test
-    void matchingFolderWithFiveVideosStaysAFolder() throws IOException {
-        create("Show/s1/1.mkv", "Show/s1/2.mkv", "Show/s1/3.mkv", "Show/s2/1.mkv", "Show/special.mkv");
-
-        assertEquals(Set.of("Show"), deep("show", true));
-        assertEquals(Set.of("Show"),
-                names(service.listMatching(List.of(root.toFile()), "show", true, () -> false).items()));
-    }
-
-    @Test
-    void matchingFolderWithoutVideosStaysAFolder() throws IOException {
-        create("Holiday/photo.jpg");
-
-        assertEquals(Set.of("Holiday"), deep("holiday", true));
-    }
-
-    @Test
-    void matchingFolderThatCannotBeReadCompletelyStaysAFolder() throws IOException {
-        create("Holiday/clip.mkv", "Holiday/locked/clip.mkv");
-        var locked = root.resolve("Holiday/locked").toFile();
-        assertTrue(locked.setReadable(false));
-        try {
-            assertEquals(Set.of("Holiday"), deep("holiday", true));
-        } finally {
-            assertTrue(locked.setReadable(true)); // for the clean-up by JUnit
-        }
-    }
-
-    @Test
-    @Timeout(10)
-    void linksAreNotFollowedWhenLookingForVideosInAFolder() throws IOException {
-        create("Holiday/clip.mkv", "other/a.mkv");
-        Files.createSymbolicLink(root.resolve("Holiday/loop"), root);
-        Files.createSymbolicLink(root.resolve("Holiday link"), root.resolve("other"));
-
-        assertEquals(Set.of("clip.mkv", "Holiday link"), deep("holiday", true));
+        assertEquals(Set.of("Inception", "inception trailer.mp4"), deep("inception", true));
     }
 
     @Test
@@ -143,9 +94,8 @@ class FileSearchServiceTest {
 
         assertEquals(Set.of("movie.mkv", "movie.txt", "Movies"),
                 names(service.listMatching(folders, "movie", false, () -> false).items()));
-        assertEquals(List.of("movie.mkv", "movie.mkv"), // the second one is from the folder
-                service.listMatching(folders, "movie", true, () -> false).items().stream()
-                        .map(FileItem::name).toList());
+        assertEquals(Set.of("movie.mkv", "Movies"),
+                names(service.listMatching(folders, "movie", true, () -> false).items()));
     }
 
     @Test

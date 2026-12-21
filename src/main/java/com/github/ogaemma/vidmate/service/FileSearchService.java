@@ -7,7 +7,6 @@ import com.github.ogaemma.vidmate.model.SearchRequest;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,9 +18,6 @@ import java.util.function.BooleanSupplier;
  * Names match regardless of case, and "my movie" also finds "My.Movie". Dot-files are ignored.
  */
 public class FileSearchService {
-
-    /** A matching folder with fewer videos than this is replaced by those videos when searching for videos. */
-    private static final int VIDEOS_WORTH_A_FOLDER = 5;
 
     /** Everything directly inside the folder. */
     public DirectoryListing list(File directory) {
@@ -35,24 +31,18 @@ public class FileSearchService {
         var items = new ArrayList<FileItem>();
         var unreadable = new ArrayList<File>();
 
-        try (var reader = new FolderReader()) {
-            for (File directory : directories) {
-                File[] children = directory.listFiles();
-                if (children == null) {
-                    unreadable.add(directory);
-                    continue;
-                }
-                for (File file : children) {
-                    if (cancelled.getAsBoolean()) return new DirectoryListing(items, unreadable);
-                    if (isHidden(file) || !matches(file, normalizedQuery)) continue;
+        for (File directory : directories) {
+            File[] children = directory.listFiles();
+            if (children == null) {
+                unreadable.add(directory);
+                continue;
+            }
+            for (File file : children) {
+                if (cancelled.getAsBoolean()) return new DirectoryListing(items, unreadable);
+                if (isHidden(file) || !matches(file, normalizedQuery)) continue;
 
-                    var item = FileItem.of(file, false);
-                    if (videosOnly) {
-                        items.addAll(videoHits(item, reader, foldersToSkip(directory), cancelled));
-                    } else {
-                        items.add(item);
-                    }
-                }
+                var item = FileItem.of(file, false);
+                if (isWanted(item, videosOnly)) items.add(item);
             }
         }
         items.sort(FileItem.FILES_FIRST.thenComparing(FileItem.BY_NAME));
@@ -119,8 +109,7 @@ public class FileSearchService {
 
                 if (matches(file, query)) {
                     var item = FileItem.of(file, true);
-                    var hits = videosOnly ? videoHits(item, reader, skip, cancelled) : List.of(item);
-                    hits.forEach(listener::onHit);
+                    if (isWanted(item, videosOnly)) listener.onHit(item);
                     // A matching folder stands for everything inside it, so it isn't searched.
                 } else if (file.isDirectory() && !Files.isSymbolicLink(file.toPath())) {
                     // Links are not followed: they can loop or lead to another volume.
@@ -154,41 +143,9 @@ public class FileSearchService {
         return normalize(file.getName()).contains(normalizedQuery);
     }
 
-    /**
-     * What "Videos only" lists for something with a matching name: a video itself, and for a folder the videos
-     * in it if there are only a few. Other folders are listed as they are, also those without any video.
-     */
-    private static List<FileItem> videoHits(FileItem item, FolderReader reader, Set<File> skip,
-                                            BooleanSupplier cancelled) {
-        if (!item.directory()) return item.isVideo() ? List.of(item) : List.of();
-
-        var videos = fewVideosIn(item.file(), reader, skip, cancelled);
-        return videos.isEmpty() ? List.of(item) : videos;
-    }
-
-    /** The videos in the folder and its subfolders, or none if there are many or not everything can be read. */
-    private static List<FileItem> fewVideosIn(File folder, FolderReader reader, Set<File> skip,
-                                              BooleanSupplier cancelled) {
-        var videos = new ArrayList<FileItem>();
-        var folders = new ArrayDeque<File>();
-        folders.add(folder);
-        while (!folders.isEmpty()) {
-            var current = folders.remove();
-            if (cancelled.getAsBoolean() || Files.isSymbolicLink(current.toPath())) return List.of();
-            File[] children = reader.list(current);
-            if (children == null) return List.of();
-
-            for (File file : children) {
-                if (isHidden(file) || skip.contains(file)) continue;
-                if (file.isDirectory()) {
-                    if (!Files.isSymbolicLink(file.toPath())) folders.add(file);
-                } else if (FileItem.isVideo(file)) {
-                    videos.add(FileItem.of(file, true));
-                    if (videos.size() == VIDEOS_WORTH_A_FOLDER) return List.of();
-                }
-            }
-        }
-        return videos;
+    /** "Videos only" still lists matching folders, as those usually hold the video being looked for. */
+    private static boolean isWanted(FileItem item, boolean videosOnly) {
+        return !videosOnly || item.isVideo() || item.directory();
     }
 
     private static String normalize(String text) {

@@ -1,6 +1,7 @@
 package com.github.ogaemma.vidmate.controller;
 
 import com.github.ogaemma.vidmate.model.DirectoryListing;
+import com.github.ogaemma.vidmate.model.FileItem;
 import com.github.ogaemma.vidmate.model.SearchRequest;
 import com.github.ogaemma.vidmate.service.FileSearchService;
 import com.github.ogaemma.vidmate.service.SearchListener;
@@ -256,21 +257,12 @@ class ExplorerTest extends AppTest {
     @Test
     void searchHitsOpenInANewTabToKeepTheResults() {
         start();
-        search("series", true, false, false);
+        search("series", true, true, false);
         waitForFiles("Series");
 
         runOnFx(() -> doubleClick(row("Series")));
 
         assertEquals(List.of("series", "Series", "+"), tabNames());
-        waitForFiles("clip 3.mkv");
-    }
-
-    @Test
-    void searchForVideosPicksThemOutOfASmallFolder() {
-        start();
-
-        search("series", true, true, false);
-
         waitForFiles("clip 3.mkv");
     }
 
