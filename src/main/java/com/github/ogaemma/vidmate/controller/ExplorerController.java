@@ -107,6 +107,8 @@ public class ExplorerController implements FileActions {
     /** Moves deep search hits into the table, and can outlast the search itself. */
     private Timeline batchTimer;
 
+    private FolderExpander folderExpander;
+
     private final PauseTransition progressBarDelay = new PauseTransition(PROGRESS_BAR_DELAY);
 
     ExplorerController(VolumeService volumeService, FileSearchService searchService,
@@ -133,6 +135,7 @@ public class ExplorerController implements FileActions {
     /** Stops background work once this tab is closed. */
     void dispose() {
         cancelCurrentTask();
+        folderExpander.clear();
         detailsController.cancelLoading();
     }
 
@@ -148,7 +151,8 @@ public class ExplorerController implements FileActions {
         showFolderHeader();
 
         statusLabel.textProperty().bind(Bindings.createStringBinding(
-                () -> items.size() == 1 ? "1 item" : items.size() + " items", items));
+                () -> folderExpander.topLevelCount() == 1 ? "1 item" : folderExpander.topLevelCount() + " items",
+                items));
     }
 
     /** Without anything checked or open there is nothing to search. */
@@ -164,10 +168,12 @@ public class ExplorerController implements FileActions {
     }
 
     private void initTable() {
+        folderExpander = new FolderExpander(tableView, items, searchService, executor, this::showUnreadable);
         nameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().name()));
         typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().typeLabel()));
         dateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().modifiedLabel()));
-        nameColumn.setCellFactory(column -> new FileNameCell());
+        nameColumn.setCellFactory(column -> new FileNameCell(
+                folderExpander::depthOf, folderExpander::isExpanded, folderExpander::toggle));
         typeColumn.setCellFactory(column -> new FileTypeCell());
 
         tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -177,7 +183,7 @@ public class ExplorerController implements FileActions {
         // very slow on large lists: it renumbers every row for each item added.
         tableView.setItems(items);
         tableView.setSortPolicy(table -> {
-            FXCollections.sort(items, currentOrder());
+            folderExpander.sort(currentOrder());
             return true;
         });
         tableView.getSortOrder().add(nameColumn);
@@ -232,7 +238,7 @@ public class ExplorerController implements FileActions {
     public void open(FileItem item) {
         if (!item.directory()) {
             executor.execute(() -> desktopService.open(item.file()));
-        } else if (item.fromSearch()) {
+        } else if (folderExpander.rootOf(item).fromSearch()) {
             openInNewTab(item); // keep the search results at hand
         } else {
             openFolders(List.of(item.file()));
@@ -382,18 +388,26 @@ public class ExplorerController implements FileActions {
             var listing = task.getValue();
             items.setAll(listing.items());
             tableView.sort();
-            finish(listing.unreadable().isEmpty() ? ""
-                    : "Can’t read " + FileNames.describe(listing.unreadable())
-                    + ". It may be disconnected or need permission.");
+            finish(listing.unreadable().isEmpty() ? "" : cannotRead(FileNames.describe(listing.unreadable())));
         });
         task.setOnFailed(event -> finish("Couldn’t open: " + task.getException().getMessage()));
 
         start(task, "Loading…");
     }
 
+    private void showUnreadable(FileItem folder) {
+        // While searching the label is bound to the progress, which matters more.
+        if (!searchStatusLabel.textProperty().isBound()) searchStatusLabel.setText(cannotRead(folder.name()));
+    }
+
+    private static String cannotRead(String name) {
+        return "Can’t read " + name + ". It may be disconnected or need permission.";
+    }
+
     /** Empties the table and starts filling it with the task's results. */
     private void start(Task<?> task, String status) {
         cancelCurrentTask();
+        folderExpander.clear();
         items.clear();
         detailsController.clear();
 
