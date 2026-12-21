@@ -7,6 +7,11 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.github.ogaemma.vidmate.controller.ExplorerController">
 
+    <!-- ============================== Search progress ============================== -->
+    <top>
+        <ProgressBar fx:id="progressBar" progress="0.0" visible="false" maxWidth="Infinity" styleClass="search-progress" accessibleText="Search progress" />
+    </top>
+
     <!-- ============================== Sidebar: volumes ============================== -->
     <left>
         <fx:include fx:id="sidebar" source="sidebar-view.fxml" />
@@ -60,7 +65,7 @@
                     </children>
                 </HBox>
 
-                <TableView fx:id="tableView" styleClass="file-table" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tableView" fixedCellSize="52.0" styleClass="file-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="nameColumn" editable="false" minWidth="260.0" prefWidth="520.0" text="Name" />
                         <TableColumn fx:id="typeColumn" editable="false" minWidth="90.0" maxWidth="140.0" prefWidth="110.0" text="Type" />
@@ -74,7 +79,6 @@
                 <HBox styleClass="statusbar">
                     <children>
                         <Label fx:id="statusLabel" text="0 items" />
-                        <ProgressIndicator fx:id="searchProgress" prefHeight="14.0" prefWidth="14.0" visible="false" managed="false" />
                         <Label fx:id="searchStatusLabel" text="" />
                     </children>
                 </HBox>

@@ -68,8 +68,10 @@ class FileSearchServiceTest {
         var hits = new ArrayList<FileItem>();
         var roots = List.of(new File(root.toFile(), "gone"), root.toFile());
 
-        service.searchDeep(new SearchRequest("clip", roots, true, false), hits::add, () -> false);
+        int unreadable = service.searchDeep(
+                new SearchRequest("clip", roots, true, false), collectInto(hits), () -> false);
 
+        assertEquals(1, unreadable);
         assertEquals(1, hits.size());
         assertTrue(hits.getFirst().fromSearch());
     }
@@ -80,7 +82,7 @@ class FileSearchServiceTest {
         var hits = new ArrayList<FileItem>();
 
         service.searchDeep(new SearchRequest("clip", List.of(root.toFile()), true, false),
-                hits::add, () -> !hits.isEmpty());
+                collectInto(hits), () -> !hits.isEmpty());
 
         assertEquals(1, hits.size());
     }
@@ -97,10 +99,55 @@ class FileSearchServiceTest {
     }
 
     @Test
+    void listIsSortedByNameIgnoringCase() throws IOException {
+        create("b.mkv", "A.mkv", "C.mkv");
+
+        assertEquals(List.of("A.mkv", "b.mkv", "C.mkv"),
+                service.list(root.toFile()).items().stream().map(FileItem::name).toList());
+    }
+
+    @Test
     void listMatchingReportsUnreadableFolders() {
         var gone = new File(root.toFile(), "gone");
 
         assertEquals(List.of(gone), service.listMatching(List.of(gone), "", false, () -> false).unreadable());
+    }
+
+    @Test
+    void progressOnlyMovesForwardAndCoversEveryFolder() throws IOException {
+        create("a/1/x.mkv", "a/2/x.mkv", "b/x.mkv", "c/1/2/3/x.mkv");
+        var fractions = new ArrayList<Double>();
+        var folders = new ArrayList<String>();
+
+        service.searchDeep(new SearchRequest("none", List.of(root.toFile()), true, false), new SearchListener() {
+            @Override
+            public void onHit(FileItem item) {
+            }
+
+            @Override
+            public void onProgress(double fraction, File folder) {
+                fractions.add(fraction);
+                folders.add(folder.getName());
+            }
+        }, () -> false);
+
+        assertEquals(9, folders.size());
+        assertEquals(fractions.stream().sorted().toList(), fractions);
+        assertEquals(0, fractions.getFirst());
+        assertTrue(fractions.getLast() < 1);
+    }
+
+    private static SearchListener collectInto(List<FileItem> hits) {
+        return new SearchListener() {
+            @Override
+            public void onHit(FileItem item) {
+                hits.add(item);
+            }
+
+            @Override
+            public void onProgress(double fraction, File folder) {
+            }
+        };
     }
 
     private Set<String> deep(String query, boolean videosOnly) {
@@ -109,7 +156,7 @@ class FileSearchServiceTest {
 
     private List<FileItem> deepHits(String query, boolean videosOnly) {
         var hits = new ArrayList<FileItem>();
-        service.searchDeep(new SearchRequest(query, List.of(root.toFile()), true, videosOnly), hits::add, () -> false);
+        service.searchDeep(new SearchRequest(query, List.of(root.toFile()), true, videosOnly), collectInto(hits), () -> false);
         return hits;
     }
 

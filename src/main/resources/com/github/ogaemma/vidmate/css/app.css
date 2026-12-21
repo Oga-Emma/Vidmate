@@ -243,7 +243,6 @@
 .file-table .table-row-cell {
     -fx-background-color: -c-border, -c-main;
     -fx-background-insets: 0, 0 0 1 0;
-    -fx-cell-size: 52;
     -fx-padding: 0;
 }
 .file-table .table-row-cell:empty { -fx-background-color: transparent; }
@@ -280,7 +279,13 @@
 
 .statusbar { -fx-spacing: 10; -fx-alignment: center-left; -fx-padding: 2 2 0 2; }
 .statusbar .label { -fx-text-fill: -c-subtle; -fx-font-size: 12px; }
-.statusbar .progress-indicator { -fx-progress-color: -c-accent; }
+
+
+/* ------------------------------------------------------------ progress -- */
+
+.search-progress { -fx-min-height: 4; -fx-pref-height: 4; -fx-max-height: 4; -fx-padding: 0; }
+.search-progress > .track { -fx-background-color: -c-border; -fx-background-radius: 0; -fx-background-insets: 0; }
+.search-progress > .bar { -fx-background-color: -c-accent; -fx-background-radius: 0; -fx-background-insets: 0; -fx-padding: 2; }
 
 /* ------------------------------------------------------------- details -- */
 

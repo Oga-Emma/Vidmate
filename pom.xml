@@ -69,6 +69,9 @@
                         <configuration>
                             <mainClass>com.github.ogaemma.vidmate/com.github.ogaemma.vidmate.MainApplication
                             </mainClass>
+                            <options>
+                                <option>--enable-native-access=com.github.ogaemma.vidmate,javafx.graphics</option>
+                            </options>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

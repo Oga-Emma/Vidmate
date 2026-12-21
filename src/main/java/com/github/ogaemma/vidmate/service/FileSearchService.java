@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 
 /**
  * Finds files by name. Every method blocks on the disk, so call them off the JavaFX thread.
@@ -46,39 +45,78 @@ public class FileSearchService {
                 if (isWanted(item, videosOnly)) items.add(item);
             }
         }
+        items.sort(FileItem.BY_NAME);
         return new DirectoryListing(items, unreadable);
     }
 
-    /** Walks every subfolder of the request's roots, reporting hits as they are found. */
-    public void searchDeep(SearchRequest request, Consumer<FileItem> onHit, BooleanSupplier cancelled) {
-        var query = normalize(request.query());
-        for (File root : request.roots()) {
-            new Walk(query, request.videosOnly(), foldersToSkip(root), onHit, cancelled).visit(root);
+    /**
+     * Walks every subfolder of the request's roots, reporting hits as they are found.
+     *
+     * @return how many folders were left out because they could not be read
+     */
+    public int searchDeep(SearchRequest request, SearchListener listener, BooleanSupplier cancelled) {
+        try (var reader = new FolderReader()) {
+            var walk = new Walk(reader, normalize(request.query()), request.videosOnly(), listener, cancelled);
+            for (File root : request.roots()) {
+                walk.visit(root, foldersToSkip(root), 1.0 / request.roots().size());
+            }
+            return walk.unreadable;
         }
     }
 
-    private record Walk(String query, boolean videosOnly, Set<File> skip,
-                        Consumer<FileItem> onHit, BooleanSupplier cancelled) {
+    private static final class Walk {
+        private final FolderReader reader;
+        private final String query;
+        private final boolean videosOnly;
+        private final SearchListener listener;
+        private final BooleanSupplier cancelled;
+        private double done;
+        private int unreadable;
 
-        void visit(File directory) {
-            File[] children = directory.listFiles();
-            if (children == null) return; // unreadable or unmounted: carry on with the rest
+        Walk(FolderReader reader, String query, boolean videosOnly,
+             SearchListener listener, BooleanSupplier cancelled) {
+            this.reader = reader;
+            this.query = query;
+            this.videosOnly = videosOnly;
+            this.listener = listener;
+            this.cancelled = cancelled;
+        }
+
+        /** @param share the part of the whole search that this folder stands for */
+        void visit(File directory, Set<File> skip, double share) {
+            listener.onProgress(Math.min(done, 1), directory);
+
+            var subfolders = searchDirectlyIn(directory, skip);
+            if (subfolders.isEmpty()) done += share;
+            for (File subfolder : subfolders) {
+                if (cancelled.getAsBoolean()) return;
+                visit(subfolder, skip, share / subfolders.size());
+            }
+        }
+
+        /** Reports the hits directly inside the folder and returns the subfolders left to search. */
+        private List<File> searchDirectlyIn(File directory, Set<File> skip) {
+            var subfolders = new ArrayList<File>();
+            File[] children = reader.list(directory);
+            if (children == null) { // no permission, unmounted or only in the cloud: carry on with the rest
+                unreadable++;
+                return subfolders;
+            }
 
             for (File file : children) {
-                if (cancelled.getAsBoolean()) return;
+                if (cancelled.getAsBoolean()) break;
                 if (isHidden(file) || skip.contains(file)) continue;
 
                 if (matches(file, query)) {
                     var item = FileItem.of(file, true);
-                    if (isWanted(item, videosOnly)) onHit.accept(item);
-                    continue; // a matching folder stands for everything inside it
-                }
-
-                // Links are not followed: they can loop or lead to another volume.
-                if (file.isDirectory() && !Files.isSymbolicLink(file.toPath())) {
-                    visit(file);
+                    if (isWanted(item, videosOnly)) listener.onHit(item);
+                    // A matching folder stands for everything inside it, so it isn't searched.
+                } else if (file.isDirectory() && !Files.isSymbolicLink(file.toPath())) {
+                    // Links are not followed: they can loop or lead to another volume.
+                    subfolders.add(file);
                 }
             }
+            return subfolders;
         }
     }
 

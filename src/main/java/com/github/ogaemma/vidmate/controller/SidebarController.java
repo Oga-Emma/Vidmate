@@ -1,12 +1,14 @@
 package com.github.ogaemma.vidmate.controller;
 
 import com.github.ogaemma.vidmate.model.FileNames;
+import com.github.ogaemma.vidmate.model.SearchScope;
 import com.github.ogaemma.vidmate.model.Volume;
 import com.github.ogaemma.vidmate.service.ThemeService;
 import com.github.ogaemma.vidmate.service.VolumeService;
 import com.github.ogaemma.vidmate.view.Icons;
 import com.github.ogaemma.vidmate.view.VolumeCell;
 import javafx.beans.binding.Bindings;
+import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -42,13 +44,13 @@ public class SidebarController {
     private void initialize() {
         initThemeButton();
         initDriveLists();
+    }
 
-        searchScopeLabel.textProperty().bind(Bindings.createStringBinding(() -> {
-            var roots = volumeService.searchRoots();
-            return roots.isEmpty()
-                    ? "Check a volume to include it in deep search."
-                    : "Deep search covers " + FileNames.describe(roots) + ".";
-        }, volumeService.volumes()));
+    /** Keeps the line at the bottom saying what deep search would cover. */
+    void showSearchScope(ObservableValue<SearchScope> scope) {
+        searchScopeLabel.textProperty().bind(Bindings.createStringBinding(() -> scope.getValue().isEmpty()
+                ? "Check or open a volume to search."
+                : "Deep search covers " + FileNames.describe(scope.getValue().rootsFor(true)) + ".", scope));
     }
 
     /** Shows the theme a click switches to: a sun while dark, a moon while light. */

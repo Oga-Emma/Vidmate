@@ -1,5 +1,6 @@
 package com.github.ogaemma.vidmate.controller;
 
+import com.github.ogaemma.vidmate.model.FileItem;
 import com.github.ogaemma.vidmate.model.SearchRequest;
 import com.github.ogaemma.vidmate.service.ThemeService;
 import com.github.ogaemma.vidmate.view.ViewLoader;
@@ -8,7 +9,6 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.BorderPane;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -44,9 +44,9 @@ public class MainController implements TabNavigator {
     }
 
     @Override
-    public void openInNewTab(File file) {
-        var folder = file.isDirectory() ? file : file.getParentFile();
-        addTab(file.getName(), true).openFolders(List.of(folder));
+    public void openInNewTab(FileItem item) {
+        var folder = item.directory() ? item.file() : item.file().getParentFile();
+        addTab(item.name(), true).openFolders(List.of(folder));
     }
 
     @Override
