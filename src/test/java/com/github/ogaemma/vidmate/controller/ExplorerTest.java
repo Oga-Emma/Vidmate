@@ -8,7 +8,9 @@ import com.github.ogaemma.vidmate.service.SearchListener;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import javafx.geometry.Orientation;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TextField;
@@ -371,6 +373,32 @@ class ExplorerTest extends AppTest {
         openVolume("A");
         waitUntil("the folder failure is shown",
                 () -> text("#searchStatusLabel").equals("Couldn’t open: broken folder"));
+    }
+
+    @Test
+    void longListHasAScrollbarThatIsEasyToGrab() throws IOException {
+        for (int i = 0; i < 3_000; i++) create("B/many/film " + i + ".mkv");
+        start();
+        openVolume("B");
+        waitUntil("the files are listed", () -> table().getItems().size() == 2);
+        runOnFx(() -> doubleClick(row("many")));
+        waitUntil("the folder is open", () -> table().getItems().size() == 3_000);
+
+        var scrollBar = onFx(() -> {
+            layOut(root);
+            return table().lookupAll(".scroll-bar").stream().map(it -> (ScrollBar) it)
+                    .filter(it -> it.getOrientation() == Orientation.VERTICAL).findFirst().orElseThrow();
+        });
+
+        assertTrue(onFx(scrollBar::isVisible));
+        assertTrue(onFx(scrollBar::getWidth) >= 14);
+        assertTrue(onFx(() -> scrollBar.lookup(".thumb").getLayoutBounds().getHeight()) >= 40, "handle too short");
+        runOnFx(() -> scrollBar.setValue(scrollBar.getMax()));
+        waitUntil("the end of the list is shown", () -> {
+            layOut(root);
+            return table().lookupAll(".table-row-cell").stream().anyMatch(it -> it.isVisible()
+                    && ((TableRow<?>) it).getItem() instanceof FileItem item && item.name().equals("film 2999.mkv"));
+        });
     }
 
     @Test

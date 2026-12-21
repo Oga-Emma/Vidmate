@@ -401,4 +401,16 @@
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: " "; -fx-padding: 0; }
 .corner { -fx-background-color: transparent; }
 
+/* The file table gets a scrollbar that is easy to see and to grab, as its lists can be long. */
+.file-table .scroll-bar:vertical { -fx-pref-width: 14; -fx-padding: 3 3 3 2; }
+.file-table .scroll-bar:horizontal { -fx-pref-height: 14; -fx-padding: 2 3 3 3; }
+.file-table .scroll-bar > .track { -fx-background-color: -c-surface; -fx-background-radius: 5; }
+.file-table .scroll-bar > .thumb { -fx-background-color: -c-subtle; -fx-background-radius: 5; -fx-cursor: hand; }
+/* JavaFX keeps the handle at least 1.5 times as long as the hidden arrow buttons are wide. Without this, a long
+   list shrinks the handle to a dot. The buttons still take no room along the bar. */
+.file-table .scroll-bar:vertical > .increment-button, .file-table .scroll-bar:vertical > .decrement-button { -fx-pref-width: 26; }
+.file-table .scroll-bar:horizontal > .increment-button, .file-table .scroll-bar:horizontal > .decrement-button { -fx-pref-height: 26; }
+.file-table .scroll-bar > .thumb:hover { -fx-background-color: -c-muted; }
+.file-table .scroll-bar > .thumb:pressed { -fx-background-color: -c-text; }
+
 .split-pane { -fx-background-color: transparent; -fx-padding: 0; }
