@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.github.ogaemma.vidmate.controller.DetailsController" prefWidth="280.0" minWidth="220.0" styleClass="details">
+    <children>
+        <HBox styleClass="section-header">
+            <children><Label text="DETAILS" styleClass="section-title" /></children>
+        </HBox>
+        <HBox styleClass="details-hero">
+            <children>
+                <StackPane fx:id="detailsIcon" styleClass="file-icon">
+                    <children><FontIcon iconLiteral="fth-mouse-pointer" /></children>
+                </StackPane>
+                <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                    <children>
+                        <Label fx:id="detailsNameLabel" text="No selection" styleClass="details-name" />
+                        <Label fx:id="detailsMetaLabel" text="Select a file or folder to see what's inside." styleClass="details-meta" />
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+        <HBox styleClass="section-header">
+            <children><Label text="CONTENTS" styleClass="section-title" /></children>
+        </HBox>
+        <ListView fx:id="contentListView" styleClass="content-list" VBox.vgrow="ALWAYS">
+            <placeholder>
+                <Label text="Empty" />
+            </placeholder>
+        </ListView>
+    </children>
+</VBox>

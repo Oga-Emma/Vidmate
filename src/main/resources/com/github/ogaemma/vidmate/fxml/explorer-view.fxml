@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.github.ogaemma.vidmate.view.BreadcrumbBar?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.github.ogaemma.vidmate.controller.ExplorerController">
+
+    <!-- ============================== Sidebar: volumes ============================== -->
+    <left>
+        <fx:include fx:id="sidebar" source="sidebar-view.fxml" />
+    </left>
+
+    <!-- ============================== Main: header + table ============================== -->
+    <center>
+        <VBox styleClass="main">
+            <children>
+                <HBox styleClass="topbar">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#handleNavigateUp" styleClass="icon-button">
+                            <graphic><FontIcon iconLiteral="fth-arrow-up" /></graphic>
+                            <tooltip><Tooltip text="Up to parent folder" /></tooltip>
+                        </Button>
+                        <BreadcrumbBar fx:id="breadcrumbBar" HBox.hgrow="ALWAYS" />
+                    </children>
+                </HBox>
+
+                <VBox spacing="2.0">
+                    <children>
+                        <Label fx:id="folderTitleLabel" text="All volumes" styleClass="page-title" />
+                        <Label fx:id="folderSubtitleLabel" text="Click a volume to browse it, or use Deep search on the checked ones." styleClass="page-subtitle" />
+                    </children>
+                </VBox>
+
+                <HBox styleClass="toolbar">
+                    <children>
+                        <HBox styleClass="search-box" minWidth="160.0" prefWidth="320.0" HBox.hgrow="ALWAYS">
+                            <children>
+                                <FontIcon iconLiteral="fth-search" iconSize="14" />
+                                <TextField fx:id="searchTextField" onAction="#handleSearch" minWidth="0.0" promptText="Search by name" HBox.hgrow="ALWAYS" />
+                                <Button mnemonicParsing="false" onAction="#handleClearSearch" styleClass="ghost">
+                                    <graphic><FontIcon iconLiteral="fth-x" iconSize="14" /></graphic>
+                                    <tooltip><Tooltip text="Clear search" /></tooltip>
+                                </Button>
+                            </children>
+                        </HBox>
+                        <CheckBox fx:id="deepSearchCheck" mnemonicParsing="false" text="Deep search" minWidth="-Infinity">
+                            <tooltip><Tooltip text="Search every subfolder of the checked volumes, instead of just the open folder" /></tooltip>
+                        </CheckBox>
+                        <CheckBox fx:id="videosOnlyCheck" mnemonicParsing="false" text="Videos only" minWidth="-Infinity">
+                            <tooltip><Tooltip text="Show only videos, and folders whose name matches" /></tooltip>
+                        </CheckBox>
+                        <CheckBox fx:id="newTabCheck" mnemonicParsing="false" text="New tab" minWidth="-Infinity">
+                            <tooltip><Tooltip text="Show the results in a new tab" /></tooltip>
+                        </CheckBox>
+                        <Button fx:id="searchButton" mnemonicParsing="false" onAction="#handleSearch" text="Search" minWidth="-Infinity" styleClass="primary">
+                            <graphic><FontIcon iconLiteral="fth-search" iconSize="14" /></graphic>
+                        </Button>
+                    </children>
+                </HBox>
+
+                <TableView fx:id="tableView" styleClass="file-table" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="nameColumn" editable="false" minWidth="260.0" prefWidth="520.0" text="Name" />
+                        <TableColumn fx:id="typeColumn" editable="false" minWidth="90.0" maxWidth="140.0" prefWidth="110.0" text="Type" />
+                        <TableColumn fx:id="dateColumn" editable="false" minWidth="180.0" prefWidth="190.0" text="Last modified" />
+                    </columns>
+                    <placeholder>
+                        <Label text="Nothing here yet. Pick a volume, or search with Deep search on." />
+                    </placeholder>
+                </TableView>
+
+                <HBox styleClass="statusbar">
+                    <children>
+                        <Label fx:id="statusLabel" text="0 items" />
+                        <ProgressIndicator fx:id="searchProgress" prefHeight="14.0" prefWidth="14.0" visible="false" managed="false" />
+                        <Label fx:id="searchStatusLabel" text="" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </center>
+
+    <!-- ============================== Details: selection ============================== -->
+    <right>
+        <fx:include fx:id="details" source="details-view.fxml" />
+    </right>
+</BorderPane>

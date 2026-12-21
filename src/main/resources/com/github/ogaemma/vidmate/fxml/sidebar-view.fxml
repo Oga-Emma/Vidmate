@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.github.ogaemma.vidmate.controller.SidebarController" prefWidth="250.0" minWidth="200.0" styleClass="sidebar">
+    <children>
+        <HBox styleClass="brand">
+            <children>
+                <StackPane styleClass="brand-mark">
+                    <children><FontIcon iconLiteral="fth-film" /></children>
+                </StackPane>
+                <Label text="Vidmate" styleClass="brand-name" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="themeButton" mnemonicParsing="false" onAction="#handleToggleTheme" styleClass="ghost, icon-button" />
+            </children>
+        </HBox>
+
+        <HBox styleClass="section-header">
+            <children>
+                <Label text="INTERNAL DRIVES" styleClass="section-title" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#handleRefresh" styleClass="ghost, icon-button">
+                    <graphic><FontIcon iconLiteral="fth-refresh-cw" iconSize="14" /></graphic>
+                    <tooltip><Tooltip text="Rescan volumes" /></tooltip>
+                </Button>
+            </children>
+        </HBox>
+
+        <ListView fx:id="internalDriveList" styleClass="drive-list" fixedCellSize="60.0" minHeight="-Infinity">
+            <placeholder>
+                <Label text="No internal drives found" styleClass="subtle" />
+            </placeholder>
+        </ListView>
+
+        <HBox styleClass="section-header">
+            <children>
+                <Label text="EXTERNAL DRIVES" styleClass="section-title" />
+            </children>
+        </HBox>
+
+        <ListView fx:id="externalDriveList" styleClass="drive-list" fixedCellSize="60.0" VBox.vgrow="ALWAYS">
+            <placeholder>
+                <Label text="No external drives connected" styleClass="subtle" />
+            </placeholder>
+        </ListView>
+
+        <Label fx:id="searchScopeLabel" styleClass="sidebar-hint" />
+    </children>
+</VBox>

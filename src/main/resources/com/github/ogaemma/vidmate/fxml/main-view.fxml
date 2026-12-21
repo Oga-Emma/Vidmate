@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+
+<BorderPane fx:id="rootPane" stylesheets="@../css/app.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.github.ogaemma.vidmate.controller.MainController">
+   <center>
+      <TabPane fx:id="mainTabView" styleClass="browser-tabs" tabClosingPolicy="ALL_TABS" minHeight="-Infinity" />
+   </center>
+</BorderPane>
