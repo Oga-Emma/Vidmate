@@ -199,8 +199,6 @@ public class ExplorerController implements FileActions {
     // ---------------------------------------------------------------- browsing
 
     void openFolders(List<File> folders) {
-        if (folders.isEmpty()) return;
-
         currentFolders.set(List.copyOf(folders));
         searchTextField.clear();
         listFolders(folders, "", false);

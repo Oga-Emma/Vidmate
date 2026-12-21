@@ -50,4 +50,11 @@ class NaturalSortKeyTest {
     private static int compare(String first, String second) {
         return NaturalSortKey.of(first).compareTo(NaturalSortKey.of(second));
     }
+
+    @Test
+    void punctuationSortsAroundNumbersAsUsual() {
+        assertTrue(compare("a-1", "a1") < 0);
+        assertTrue(compare("a1", "a_1") < 0);
+        assertTrue(compare("0", "1") < 0);
+    }
 }

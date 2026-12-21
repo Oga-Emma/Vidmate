@@ -46,4 +46,23 @@ class FolderReaderTest {
             assertEquals(0, reader.list(folder).length);
         }
     }
+
+    @Test
+    void failedReadGivesNothing() {
+        try (var reader = new FolderReader()) {
+            assertNull(reader.callWithTimeout(() -> {
+                throw new IllegalStateException();
+            }));
+        }
+    }
+
+    @Test
+    void interruptedReadGivesNothingAndStaysInterrupted() {
+        try (var reader = new FolderReader()) {
+            Thread.currentThread().interrupt();
+
+            assertNull(reader.list(folder));
+            assertTrue(Thread.interrupted());
+        }
+    }
 }

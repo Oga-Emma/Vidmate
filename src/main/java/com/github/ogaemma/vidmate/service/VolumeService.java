@@ -13,9 +13,12 @@ import java.lang.System.Logger.Level;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -28,7 +31,7 @@ import java.util.stream.Stream;
 public class VolumeService {
 
     private static final Logger LOG = System.getLogger(VolumeService.class.getName());
-    private static final Path VOLUMES_FOLDER = Path.of("/Volumes");
+    private static final Duration COMMAND_TIMEOUT = Duration.ofSeconds(10);
 
     private static final Pattern INTERNAL = Pattern.compile("<key>Internal</key>\\s*<true\\s*/>");
 
@@ -38,6 +41,21 @@ public class VolumeService {
     // The extractor makes the list fire when a volume is checked or unchecked.
     private final ObservableList<Volume> volumes =
             FXCollections.observableArrayList(v -> new Observable[]{v.searchEnabledProperty()});
+
+    private final Path volumesFolder;
+    private final Function<List<String>, Optional<String>> commandRunner;
+
+    public VolumeService() {
+        this(Path.of("/Volumes"), command -> CommandRunner
+                .run(COMMAND_TIMEOUT, command.toArray(String[]::new))
+                .map(output -> new String(output, StandardCharsets.UTF_8)));
+    }
+
+    /** @param commandRunner gives what a command printed, or empty if it failed */
+    public VolumeService(Path volumesFolder, Function<List<String>, Optional<String>> commandRunner) {
+        this.volumesFolder = volumesFolder;
+        this.commandRunner = commandRunner;
+    }
 
     public ObservableList<Volume> volumes() {
         return volumes;
@@ -67,34 +85,26 @@ public class VolumeService {
         return scanned;
     }
 
-    /** Null when /Volumes itself can't be read. */
-    private static List<Volume> scan() {
+    /** Null when the volumes folder itself can't be read. */
+    private List<Volume> scan() {
         var hidden = hiddenMountPoints();
-        try (Stream<Path> paths = Files.list(VOLUMES_FOLDER)) {
+        try (Stream<Path> paths = Files.list(volumesFolder)) {
             return paths
                     .filter(Files::isDirectory)
                     .filter(path -> !path.getFileName().toString().startsWith("."))
                     .filter(path -> !hidden.contains(path.toString()))
-                    .map(VolumeService::describe)
+                    .map(this::describe)
                     .sorted(Comparator.comparing(Volume::getName, String.CASE_INSENSITIVE_ORDER))
                     .toList();
         } catch (IOException e) {
-            LOG.log(Level.ERROR, "Could not list " + VOLUMES_FOLDER, e);
+            LOG.log(Level.ERROR, "Could not list " + volumesFolder, e);
             return null;
         }
     }
 
     /** Mount points macOS flags "nobrowse", i.e. system volumes such as Recovery that Finder hides too. */
-    private static Set<String> hiddenMountPoints() {
-        try {
-            return parseHiddenMountPoints(run("/sbin/mount").output());
-        } catch (IOException e) {
-            LOG.log(Level.WARNING, "Could not find out which volumes are hidden", e);
-            return Set.of();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Set.of();
-        }
+    private Set<String> hiddenMountPoints() {
+        return parseHiddenMountPoints(commandRunner.apply(List.of("/sbin/mount")).orElse(""));
     }
 
     static Set<String> parseHiddenMountPoints(String mountOutput) {
@@ -107,28 +117,11 @@ public class VolumeService {
     }
 
     /** Internal disks are slow to walk, so only external ones start out included in deep search. */
-    private static Volume describe(Path path) {
-        try {
-            var info = run("diskutil", "info", "-plist", path.toString());
-            if (info.exitCode() == 0) {
-                var external = !INTERNAL.matcher(info.output()).find();
-                return new Volume(path.toFile(), external, external);
-            }
-        } catch (IOException e) {
-            LOG.log(Level.WARNING, "Could not inspect " + path, e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        // diskutil doesn't know network shares: not internal, but too slow to search unasked.
-        return new Volume(path.toFile(), true, false);
-    }
-
-    private record Result(int exitCode, String output) {
-    }
-
-    private static Result run(String... command) throws IOException, InterruptedException {
-        var process = new ProcessBuilder(command).redirectErrorStream(true).start();
-        var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        return new Result(process.waitFor(), output);
+    private Volume describe(Path path) {
+        return commandRunner.apply(List.of("/usr/sbin/diskutil", "info", "-plist", path.toString()))
+                .map(info -> !INTERNAL.matcher(info).find())
+                .map(external -> new Volume(path.toFile(), external, external))
+                // diskutil doesn't know network shares: not internal, but too slow to search unasked.
+                .orElseGet(() -> new Volume(path.toFile(), true, false));
     }
 }

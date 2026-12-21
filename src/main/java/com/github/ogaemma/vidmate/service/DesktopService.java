@@ -17,7 +17,7 @@ public class DesktopService {
             if (Desktop.isDesktopSupported()) {
                 Desktop.getDesktop().open(file);
             }
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) { // the latter when the file is gone
             LOG.log(Level.ERROR, "Could not open " + file, e);
         }
     }

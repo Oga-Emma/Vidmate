@@ -14,9 +14,17 @@ public class ThemeService {
     private static final String PREFERENCES_NODE = "com/github/ogaemma/vidmate";
     private static final String LIGHT_KEY = "lightTheme";
 
-    private final Preferences preferences = Preferences.userRoot().node(PREFERENCES_NODE);
-    private final ReadOnlyBooleanWrapper light =
-            new ReadOnlyBooleanWrapper(preferences.getBoolean(LIGHT_KEY, false));
+    private final Preferences preferences;
+    private final ReadOnlyBooleanWrapper light;
+
+    public ThemeService() {
+        this(Preferences.userRoot().node(PREFERENCES_NODE));
+    }
+
+    public ThemeService(Preferences preferences) {
+        this.preferences = preferences;
+        this.light = new ReadOnlyBooleanWrapper(preferences.getBoolean(LIGHT_KEY, false));
+    }
 
     public ReadOnlyBooleanProperty lightProperty() {
         return light.getReadOnlyProperty();

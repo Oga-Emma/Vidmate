@@ -57,6 +57,30 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
+                <configuration>
+                    <!-- @{argLine} is where JaCoCo puts its agent. -->
+                    <argLine>@{argLine} --enable-native-access=ALL-UNNAMED,com.github.ogaemma.vidmate,javafx.graphics</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Coverage report: target/site/jacoco/index.html, made by "mvnw test" -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.13</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.openjfx</groupId>

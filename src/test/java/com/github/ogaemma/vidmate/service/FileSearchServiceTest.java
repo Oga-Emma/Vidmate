@@ -179,4 +179,58 @@ class FileSearchServiceTest {
             Files.createFile(file);
         }
     }
+
+    @Test
+    void searchingTheStartupDiskSkipsTheFoldersThatShowItAgain() {
+        // A link to "/" is what macOS puts in /Volumes for the startup disk.
+        var visited = new ArrayList<String>();
+        var listener = new SearchListener() {
+            @Override
+            public void onHit(FileItem item) {
+            }
+
+            @Override
+            public void onProgress(double fraction, File folder) {
+                visited.add(folder.getPath());
+            }
+        };
+
+        // Stops after the first subfolder, as this is the real disk.
+        service.searchDeep(new SearchRequest("no such name", List.of(new File("/")), true, false),
+                listener, () -> visited.size() > 1);
+
+        assertEquals("/", visited.getFirst());
+        assertTrue(visited.stream().noneMatch(path -> path.startsWith("/Volumes")));
+    }
+
+    @Test
+    void listMatchingStopsWhenCancelled() throws IOException {
+        create("a.mkv", "b.mkv");
+
+        assertEquals(List.of(), service.listMatching(List.of(root.toFile()), "", false, () -> true).items());
+    }
+
+    @Test
+    void listIgnoresHiddenFilesAndOnesThatDoNotMatch() throws IOException {
+        create(".hidden", "clip.mkv", "other.mkv");
+
+        assertEquals(Set.of("clip.mkv"),
+                names(service.listMatching(List.of(root.toFile()), "clip", false, () -> false).items()));
+    }
+
+    @Test
+    void videosOnlySkipsOtherMatchingFilesInAFolder() throws IOException {
+        create("clip.txt");
+
+        assertEquals(List.of(),
+                service.listMatching(List.of(root.toFile()), "clip", true, () -> false).items());
+    }
+
+    @Test
+    void rootWithAnImpossiblePathIsUnreadable() {
+        var impossible = new File("bad\0path");
+
+        assertEquals(1, service.searchDeep(new SearchRequest("x", List.of(impossible), true, false),
+                collectInto(new ArrayList<>()), () -> false));
+    }
 }

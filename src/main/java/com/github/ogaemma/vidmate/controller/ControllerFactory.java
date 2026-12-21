@@ -15,21 +15,26 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
 
     private final VolumeService volumeService;
     private final ThemeService themeService;
-    private final FileSearchService searchService = new FileSearchService();
-    private final PreviewService previewService = new PreviewService();
-    private final DesktopService desktopService = new DesktopService();
+    private final FileSearchService searchService;
+    private final PreviewService previewService;
+    private final DesktopService desktopService;
 
     // Daemon threads: a running search must not keep the app alive.
     private final ExecutorService executor =
             Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory());
 
     public ControllerFactory() {
-        this(new VolumeService(), new ThemeService());
+        this(new VolumeService(), new ThemeService(), new FileSearchService(), new PreviewService(),
+                new DesktopService());
     }
 
-    public ControllerFactory(VolumeService volumeService, ThemeService themeService) {
+    public ControllerFactory(VolumeService volumeService, ThemeService themeService, FileSearchService searchService,
+                             PreviewService previewService, DesktopService desktopService) {
         this.volumeService = volumeService;
         this.themeService = themeService;
+        this.searchService = searchService;
+        this.previewService = previewService;
+        this.desktopService = desktopService;
         volumeService.refresh();
     }
 

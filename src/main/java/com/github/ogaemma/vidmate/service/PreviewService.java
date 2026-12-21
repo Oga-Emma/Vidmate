@@ -34,13 +34,26 @@ public class PreviewService {
 
     // An app started from Finder doesn't get the shell's PATH.
     private static final List<String> TOOL_FOLDERS = List.of("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin");
-    private static final Optional<String> FFMPEG = findTool("ffmpeg");
-    private static final Optional<String> FFPROBE = findTool("ffprobe");
 
     private static final DateTimeFormatter SPOTLIGHT_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z");
 
+    private final Tools tools;
+
+    /** Where the command line tools are; ffmpeg and ffprobe don't come with macOS. */
+    record Tools(String mdls, String stat, String quickLook, Optional<String> ffmpeg, Optional<String> ffprobe) {
+    }
+
+    public PreviewService() {
+        this(new Tools("/usr/bin/mdls", "/usr/bin/stat", "/usr/bin/qlmanage",
+                findTool(TOOL_FOLDERS, "ffmpeg"), findTool(TOOL_FOLDERS, "ffprobe")));
+    }
+
+    PreviewService(Tools tools) {
+        this.tools = tools;
+    }
+
     public FileFacts readFacts(FileItem item) {
-        var spotlight = item.directory() ? Map.<String, String>of() : parseProperties(run("/usr/bin/mdls",
+        var spotlight = item.directory() ? Map.<String, String>of() : parseProperties(run(tools.mdls(),
                 "-name", "kMDItemLastUsedDate", "-name", "kMDItemPixelWidth",
                 "-name", "kMDItemPixelHeight", "-name", "kMDItemDurationSeconds", item.path()));
         var probed = item.isVideo() && !isOnlyInCloud(item.file()) ? probe(item.file()) : Map.<String, String>of();
@@ -66,21 +79,21 @@ public class PreviewService {
     }
 
     /** A frame from some way in, as videos tend to start with black or a logo. */
-    private static Optional<byte[]> grabFrame(File video, FileFacts facts) {
-        if (FFMPEG.isEmpty()) return Optional.empty();
+    private Optional<byte[]> grabFrame(File video, FileFacts facts) {
+        if (tools.ffmpeg().isEmpty()) return Optional.empty();
 
         long seconds = facts.duration().map(Duration::toSeconds).orElse(0L) / 10;
-        return CommandRunner.run(TIMEOUT, FFMPEG.get(), "-v", "error", "-nostdin", "-ss", String.valueOf(seconds),
+        return CommandRunner.run(TIMEOUT, tools.ffmpeg().get(), "-v", "error", "-nostdin", "-ss", String.valueOf(seconds),
                         "-i", video.getPath(), "-frames:v", "1", "-vf", "scale=" + THUMBNAIL_WIDTH + ":-2",
                         "-f", "image2pipe", "-c:v", "png", "-")
                 .filter(image -> image.length > 0);
     }
 
-    private static Optional<byte[]> quickLook(File file) {
+    private Optional<byte[]> quickLook(File file) {
         Path folder = null;
         try {
             folder = Files.createTempDirectory("vidmate-preview");
-            CommandRunner.run(QUICK_LOOK_TIMEOUT, "/usr/bin/qlmanage", "-t", "-s", String.valueOf(THUMBNAIL_WIDTH),
+            CommandRunner.run(QUICK_LOOK_TIMEOUT, tools.quickLook(), "-t", "-s", String.valueOf(THUMBNAIL_WIDTH),
                     "-o", folder.toString(), file.getPath());
             var image = folder.resolve(file.getName() + ".png");
             return Files.exists(image) ? Optional.of(Files.readAllBytes(image)) : Optional.empty();
@@ -100,15 +113,15 @@ public class PreviewService {
         }
     }
 
-    private static Map<String, String> probe(File video) {
-        return FFPROBE.map(ffprobe -> parseProperties(run(ffprobe, "-v", "error", "-select_streams", "v:0",
+    private Map<String, String> probe(File video) {
+        return tools.ffprobe().map(ffprobe -> parseProperties(run(ffprobe, "-v", "error", "-select_streams", "v:0",
                         "-show_entries", "stream=width,height:format=duration",
                         "-of", "default=noprint_wrappers=1", video.getPath())))
                 .orElse(Map.of());
     }
 
-    private static boolean isOnlyInCloud(File file) {
-        return run("/usr/bin/stat", "-f", "%Sf", file.getPath()).contains("dataless");
+    private boolean isOnlyInCloud(File file) {
+        return run(tools.stat(), "-f", "%Sf", file.getPath()).contains("dataless");
     }
 
     private static Optional<LocalDateTime> readCreationTime(File file) {
@@ -163,8 +176,8 @@ public class PreviewService {
         }
     }
 
-    private static Optional<String> findTool(String name) {
-        return TOOL_FOLDERS.stream().map(folder -> folder + "/" + name)
+    static Optional<String> findTool(List<String> folders, String name) {
+        return folders.stream().map(folder -> folder + "/" + name)
                 .filter(path -> Files.isExecutable(Path.of(path))).findFirst();
     }
 }
