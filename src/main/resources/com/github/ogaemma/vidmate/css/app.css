@@ -276,7 +276,10 @@
 .file-table .table-cell { -fx-text-fill: -c-muted; -fx-padding: 0 12; -fx-alignment: center-left; -fx-border-color: transparent; }
 .file-table .placeholder .label { -fx-text-fill: -c-subtle; }
 
-.file-cell { -fx-spacing: 12; -fx-alignment: center-left; }
+.file-cell { -fx-spacing: 8; -fx-alignment: center-left; }
+.folder-arrow { -fx-min-width: 20; -fx-max-width: 20; -fx-min-height: 32; -fx-max-height: 32; -fx-background-radius: 6; }
+.folder-arrow .ikonli-font-icon { -fx-icon-color: -c-subtle; }
+.folder-arrow:hover .ikonli-font-icon { -fx-icon-color: -c-text; }
 .file-icon {
     -fx-background-color: -c-surface;
     -fx-border-color: -c-border-2;
