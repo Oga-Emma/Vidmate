@@ -45,7 +45,7 @@ public class FileSearchService {
                 if (isWanted(item, videosOnly)) items.add(item);
             }
         }
-        items.sort(FileItem.BY_NAME);
+        items.sort(FileItem.FILES_FIRST.thenComparing(FileItem.BY_NAME));
         return new DirectoryListing(items, unreadable);
     }
 

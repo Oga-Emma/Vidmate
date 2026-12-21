@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FileItemTest {
 
@@ -25,6 +26,13 @@ class FileItemTest {
 
         assertEquals(typeLabel, item.typeLabel());
         assertEquals(video, item.isVideo());
+    }
+
+    @Test
+    void imagesAreRecognized() {
+        assertTrue(item("poster.JPG", false).isImage());
+        assertFalse(item("film.mkv", false).isImage());
+        assertFalse(item("poster.jpg", true).isImage());
     }
 
     @Test

@@ -1,34 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.github.ogaemma.vidmate.controller.DetailsController" prefWidth="280.0" minWidth="220.0" styleClass="details">
     <children>
-        <HBox styleClass="section-header">
-            <children><Label text="DETAILS" styleClass="section-title" /></children>
-        </HBox>
-        <HBox styleClass="details-hero">
+        <StackPane styleClass="preview-card">
             <children>
-                <StackPane fx:id="detailsIcon" styleClass="file-icon">
-                    <children><FontIcon iconLiteral="fth-mouse-pointer" /></children>
-                </StackPane>
+                <StackPane fx:id="previewIcon" styleClass="preview-icon" />
+                <ImageView fx:id="previewImage" fitWidth="234.0" fitHeight="204.0" preserveRatio="true" smooth="true" />
+                <Button fx:id="playButton" mnemonicParsing="false" onAction="#handleOpen" accessibleText="Play" styleClass="play-button">
+                    <graphic><FontIcon iconLiteral="fth-play" /></graphic>
+                    <tooltip><Tooltip text="Play in the default app" /></tooltip>
+                </Button>
+            </children>
+        </StackPane>
+
+        <HBox styleClass="details-heading">
+            <children>
                 <VBox spacing="2.0" HBox.hgrow="ALWAYS">
                     <children>
-                        <Label fx:id="detailsNameLabel" text="No selection" styleClass="details-name" />
-                        <Label fx:id="detailsMetaLabel" text="Select a file or folder to see what's inside." styleClass="details-meta" />
+                        <Label fx:id="nameLabel" styleClass="details-name" />
+                        <Label fx:id="typeLabel" styleClass="details-meta" />
                     </children>
                 </VBox>
+                <Label fx:id="sizeLabel" minWidth="-Infinity" styleClass="details-size" />
             </children>
         </HBox>
-        <HBox styleClass="section-header">
-            <children><Label text="CONTENTS" styleClass="section-title" /></children>
+
+        <VBox fx:id="factsBox" />
+
+        <VBox fx:id="contentsBox" spacing="4.0" VBox.vgrow="ALWAYS">
+            <children>
+                <Label text="Contents" styleClass="fact-name" />
+                <ListView fx:id="contentListView" styleClass="content-list" VBox.vgrow="ALWAYS">
+                    <placeholder>
+                        <Label text="Empty" />
+                    </placeholder>
+                </ListView>
+            </children>
+        </VBox>
+
+        <!-- Takes what is left when there is no contents list, so that the actions stay at the bottom. -->
+        <Region VBox.vgrow="SOMETIMES" />
+
+        <HBox fx:id="actionsBar" styleClass="details-actions">
+            <children>
+                <Button mnemonicParsing="false" onAction="#handleOpen" accessibleText="Open" styleClass="ghost, icon-button">
+                    <graphic><FontIcon iconLiteral="fth-external-link" /></graphic>
+                    <tooltip><Tooltip text="Open" /></tooltip>
+                </Button>
+                <Separator orientation="VERTICAL" />
+                <Button mnemonicParsing="false" onAction="#handleReveal" accessibleText="Show in Finder" styleClass="ghost, icon-button">
+                    <graphic><FontIcon iconLiteral="fth-folder" /></graphic>
+                    <tooltip><Tooltip text="Show in Finder" /></tooltip>
+                </Button>
+                <Separator orientation="VERTICAL" />
+                <Button mnemonicParsing="false" onAction="#handleOpenInNewTab" accessibleText="Show in new tab" styleClass="ghost, icon-button">
+                    <graphic><FontIcon iconLiteral="fth-plus-square" /></graphic>
+                    <tooltip><Tooltip text="Show in new tab" /></tooltip>
+                </Button>
+            </children>
         </HBox>
-        <ListView fx:id="contentListView" styleClass="content-list" VBox.vgrow="ALWAYS">
-            <placeholder>
-                <Label text="Empty" />
-            </placeholder>
-        </ListView>
     </children>
 </VBox>

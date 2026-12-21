@@ -21,6 +21,7 @@ import javafx.animation.Timeline;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.ObjectBinding;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
@@ -91,6 +92,9 @@ public class ExplorerController implements FileActions {
 
     private final ObjectBinding<SearchScope> searchScope;
 
+    /** What the results on screen were searched for, or empty while browsing. */
+    private final ReadOnlyStringWrapper shownQuery = new ReadOnlyStringWrapper("");
+
     /** The search or folder listing filling the table; starting another one cancels it. */
     private Task<?> currentTask;
 
@@ -113,15 +117,20 @@ public class ExplorerController implements FileActions {
         this.tabNavigator = tabNavigator;
     }
 
+    ReadOnlyStringProperty shownQueryProperty() {
+        return shownQuery.getReadOnlyProperty();
+    }
+
     /** Stops background work once this tab is closed. */
     void dispose() {
         cancelCurrentTask();
+        detailsController.cancelLoading();
     }
 
     @FXML
     private void initialize() {
         sidebarController.setOnOpenVolume(volume -> openFolders(List.of(volume.getBrowseRoot())));
-        detailsController.setOnOpen(this::open);
+        detailsController.setActions(this);
         breadcrumbBar.setOnNavigate(folder -> openFolders(List.of(folder)));
         progressBarDelay.setOnFinished(event -> progressBar.setVisible(true));
         initTable();
@@ -166,8 +175,9 @@ public class ExplorerController implements FileActions {
     }
 
     /**
-     * The order the column headers ask for, and by name where they leave it open. Compares the files directly:
-     * the table's own comparator goes through the columns, which is too slow to repeat for every batch of hits.
+     * Files before folders, each in the order the column headers ask for, and by name where they leave it open.
+     * Compares the files directly: the table's own comparator goes through the columns, which is too slow to
+     * repeat for every batch of hits.
      */
     private Comparator<FileItem> currentOrder() {
         var order = tableView.getSortOrder().stream()
@@ -176,7 +186,8 @@ public class ExplorerController implements FileActions {
                     return column.getSortType() == TableColumn.SortType.DESCENDING ? ascending.reversed() : ascending;
                 })
                 .reduce(Comparator::thenComparing);
-        return order.map(it -> it.thenComparing(FileItem.BY_NAME)).orElse(FileItem.BY_NAME);
+        return FileItem.FILES_FIRST
+                .thenComparing(order.map(it -> it.thenComparing(FileItem.BY_NAME)).orElse(FileItem.BY_NAME));
     }
 
     private Comparator<FileItem> orderOf(TableColumn<FileItem, ?> column) {
@@ -355,7 +366,7 @@ public class ExplorerController implements FileActions {
     private void start(Task<?> task, String status) {
         cancelCurrentTask();
         items.clear();
-        detailsController.clearContents();
+        detailsController.clear();
 
         currentTask = task;
         searchStatusLabel.setText(status);
@@ -382,6 +393,7 @@ public class ExplorerController implements FileActions {
     // ------------------------------------------------------- header
 
     private void showFolderHeader() {
+        shownQuery.set("");
         if (currentFolders.get().size() == 1) {
             var folder = currentFolders.get().getFirst();
             folderTitleLabel.setText(FileNames.of(folder));
@@ -394,6 +406,7 @@ public class ExplorerController implements FileActions {
     }
 
     private void showSearchHeader(SearchRequest request) {
+        shownQuery.set(request.query().strip());
         folderTitleLabel.setText("Results for “" + request.query() + "”");
         folderSubtitleLabel.setText((request.deep() ? "Deep search in " : "Top level of ")
                 + FileNames.describe(request.roots()) + (request.videosOnly() ? ", videos only" : ""));

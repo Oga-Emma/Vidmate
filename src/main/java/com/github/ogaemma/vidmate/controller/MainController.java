@@ -4,6 +4,7 @@ import com.github.ogaemma.vidmate.model.FileItem;
 import com.github.ogaemma.vidmate.model.SearchRequest;
 import com.github.ogaemma.vidmate.service.ThemeService;
 import com.github.ogaemma.vidmate.view.ViewLoader;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -51,7 +52,7 @@ public class MainController implements TabNavigator {
 
     @Override
     public void searchInNewTab(SearchRequest request) {
-        addTab(request.query(), true).search(request);
+        addTab(nextTabName(), true).search(request);
     }
 
     private String nextTabName() {
@@ -60,7 +61,7 @@ public class MainController implements TabNavigator {
 
     private ExplorerController addTab(String name, boolean closable) {
         var loader = ViewLoader.forView("explorer-view.fxml", controllerFactory);
-        var tab = new Tab(name.isBlank() ? nextTabName() : name);
+        var tab = new Tab();
         try {
             tab.setContent(loader.load());
         } catch (IOException e) {
@@ -69,6 +70,10 @@ public class MainController implements TabNavigator {
 
         ExplorerController explorer = loader.getController();
         explorer.setTabNavigator(this);
+        // Named after the search while showing its results.
+        var query = explorer.shownQueryProperty();
+        tab.textProperty().bind(Bindings.when(query.isEmpty())
+                .then(name.isBlank() ? nextTabName() : name).otherwise(query));
         tab.setClosable(closable);
         tab.setOnClosed(event -> explorer.dispose());
 

@@ -22,14 +22,19 @@ public final class Icons {
         return of(item.directory() ? Feather.FOLDER : item.isVideo() ? Feather.FILM : Feather.FILE, size);
     }
 
-    /** Makes a "file-icon" box show the given item, tinted by its kind. */
-    public static void showIn(StackPane box, FileItem item) {
+    /** Makes a box show the given item, tinted by its kind. */
+    public static void showIn(StackPane box, FileItem item, int size) {
         box.getStyleClass().removeAll("folder", "video");
         if (item.directory()) {
             box.getStyleClass().add("folder");
         } else if (item.isVideo()) {
             box.getStyleClass().add("video");
         }
-        box.getChildren().setAll(of(item, 16));
+        box.getChildren().setAll(of(item, size));
+    }
+
+    public static void showNoSelectionIn(StackPane box) {
+        box.getStyleClass().removeAll("folder", "video");
+        box.getChildren().setAll(of(Feather.IMAGE, 56));
     }
 }

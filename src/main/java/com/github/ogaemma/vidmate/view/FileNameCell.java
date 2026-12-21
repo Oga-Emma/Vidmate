@@ -30,7 +30,7 @@ public class FileNameCell extends TableCell<FileItem, String> {
             setGraphic(null);
             return;
         }
-        Icons.showIn(icon, item);
+        Icons.showIn(icon, item, 16);
         name.setText(item.name());
         details.setText(item.fromSearch()
                 ? item.sizeLabel() + " · " + item.file().getParent()

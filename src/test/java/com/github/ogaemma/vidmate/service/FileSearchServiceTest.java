@@ -99,6 +99,14 @@ class FileSearchServiceTest {
     }
 
     @Test
+    void listShowsFilesBeforeFolders() throws IOException {
+        create("a folder/x.mkv", "z.mkv", "B folder/x.mkv", "c.txt");
+
+        assertEquals(List.of("c.txt", "z.mkv", "a folder", "B folder"),
+                service.list(root.toFile()).items().stream().map(FileItem::name).toList());
+    }
+
+    @Test
     void listIsSortedByNameIgnoringCase() throws IOException {
         create("b.mkv", "A.mkv", "C.mkv");
 

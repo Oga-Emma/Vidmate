@@ -295,18 +295,46 @@
     -fx-padding: 20 14 16 14;
     -fx-spacing: 8;
 }
-.details-hero {
+.preview-card {
     -fx-background-color: -c-main;
     -fx-border-color: -c-border;
     -fx-background-radius: 10;
     -fx-border-radius: 10;
-    -fx-padding: 16;
-    -fx-spacing: 10;
-    -fx-alignment: center-left;
+    -fx-min-height: 224; -fx-pref-height: 224; -fx-max-height: 224;
 }
-.details-hero .file-icon { -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40; }
+.preview-icon .ikonli-font-icon { -fx-icon-color: -c-subtle; -fx-icon-size: 56px; }
+.preview-icon.folder .ikonli-font-icon { -fx-icon-color: -c-folder; }
+.preview-icon.video .ikonli-font-icon { -fx-icon-color: -c-video; }
+
+/* Lies on top of any picture, so it doesn't follow the theme. */
+.button.play-button {
+    -fx-background-color: rgba(0, 0, 0, 0.6);
+    -fx-background-radius: 28;
+    -fx-border-color: rgba(255, 255, 255, 0.7);
+    -fx-border-radius: 28;
+    -fx-min-width: 56; -fx-min-height: 56; -fx-max-width: 56; -fx-max-height: 56;
+    -fx-padding: 0 0 0 3; /* a triangle looks off when centered exactly */
+}
+.button.play-button .ikonli-font-icon { -fx-icon-color: white; -fx-icon-size: 24px; }
+.button.play-button:hover { -fx-background-color: -c-accent; }
+
+.details-heading { -fx-spacing: 10; -fx-alignment: center-left; -fx-padding: 6 0 2 0; }
 .details-name { -fx-font-weight: bold; -fx-wrap-text: true; }
 .details-meta { -fx-text-fill: -c-subtle; -fx-font-size: 11px; -fx-wrap-text: true; }
+.details-size { -fx-text-fill: -c-muted; -fx-font-size: 12px; }
+
+.fact-row {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-padding: 10 0;
+    -fx-border-color: -c-border transparent transparent transparent;
+}
+.fact-name { -fx-font-size: 12px; }
+.fact-value { -fx-text-fill: -c-muted; -fx-font-size: 11px; }
+
+.details-actions { -fx-alignment: center; -fx-spacing: 8; }
+.details-actions .separator { -fx-padding: 8 0; }
+.details-actions .separator .line { -fx-background-color: transparent; -fx-border-color: -c-border-2; -fx-border-width: 0 0 0 1; -fx-padding: 0; }
 
 .content-list, .content-list > .virtual-flow > .clipped-container > .sheet {
     -fx-background-color: transparent;

@@ -20,8 +20,14 @@ public record FileItem(File file, String name, String sortKey, boolean directory
 
     public static final Comparator<FileItem> BY_NAME = Comparator.comparing(FileItem::sortKey);
 
+    /** Keeps folders below the files; combine it with an order within the two groups. */
+    public static final Comparator<FileItem> FILES_FIRST = Comparator.comparing(FileItem::directory);
+
     private static final Set<String> VIDEO_EXTENSIONS = Set.of(
             "mp4", "mkv", "mov", "avi", "wmv", "flv", "webm", "m4v", "mpg", "mpeg", "ts", "3gp", "vob");
+
+    private static final Set<String> IMAGE_EXTENSIONS = Set.of(
+            "jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "bmp", "tif", "tiff", "avif", "svg");
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -51,6 +57,10 @@ public record FileItem(File file, String name, String sortKey, boolean directory
 
     public boolean isVideo() {
         return VIDEO_EXTENSIONS.contains(extension());
+    }
+
+    public boolean isImage() {
+        return IMAGE_EXTENSIONS.contains(extension());
     }
 
     public String typeLabel() {

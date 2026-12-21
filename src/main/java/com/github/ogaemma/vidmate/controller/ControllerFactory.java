@@ -2,6 +2,7 @@ package com.github.ogaemma.vidmate.controller;
 
 import com.github.ogaemma.vidmate.service.DesktopService;
 import com.github.ogaemma.vidmate.service.FileSearchService;
+import com.github.ogaemma.vidmate.service.PreviewService;
 import com.github.ogaemma.vidmate.service.ThemeService;
 import com.github.ogaemma.vidmate.service.VolumeService;
 import javafx.util.Callback;
@@ -15,6 +16,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     private final VolumeService volumeService;
     private final ThemeService themeService;
     private final FileSearchService searchService = new FileSearchService();
+    private final PreviewService previewService = new PreviewService();
     private final DesktopService desktopService = new DesktopService();
 
     // Daemon threads: a running search must not keep the app alive.
@@ -38,7 +40,9 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
         if (type == ExplorerController.class) {
             return new ExplorerController(volumeService, searchService, desktopService, executor);
         }
-        if (type == DetailsController.class) return new DetailsController(searchService, executor);
+        if (type == DetailsController.class) {
+            return new DetailsController(searchService, previewService, executor);
+        }
         throw new IllegalArgumentException("No such controller: " + type);
     }
 }
