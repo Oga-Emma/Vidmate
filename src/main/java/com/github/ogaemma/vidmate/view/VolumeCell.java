@@ -34,6 +34,7 @@ public class VolumeCell extends ListCell<Volume> {
         name.getStyleClass().add("drive-name");
         usage.getStyleClass().add("drive-bar");
         usage.setMaxWidth(Double.MAX_VALUE);
+        usage.setMouseTransparent(true); // progress bars swallow clicks, which are meant for the row
         capacity.getStyleClass().add("drive-meta");
 
         var text = new VBox(4, name, usage, capacity);

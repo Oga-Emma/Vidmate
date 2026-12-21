@@ -218,6 +218,26 @@
 }
 .search-box .button { -fx-padding: 4; -fx-min-width: 24; -fx-min-height: 24; }
 
+/* favourites */
+.favourites-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.favourites-button > .label { -fx-padding: 4 2 4 5; }
+.favourites-button > .arrow-button { -fx-padding: 4 5 4 2; }
+.favourites-button > .arrow-button > .arrow { -fx-background-color: -c-subtle; -fx-padding: 2 3.5; }
+.favourites-button:hover, .favourites-button:showing { -fx-background-color: -c-surface; }
+.favourites-button:focused { -fx-border-color: -c-accent; }
+.favourites-button:saved > .label .ikonli-font-icon { -fx-icon-color: -c-accent; }
+.favourite-row { -fx-alignment: center-left; -fx-spacing: 10; -fx-pref-width: 300; }
+.context-menu .menu-item .label.favourite-place { -fx-text-fill: -c-subtle; -fx-font-size: 11px; }
+.favourite-row .button.icon-button { -fx-padding: 4; -fx-min-width: 24; -fx-min-height: 24; }
+.favourite-row .button.ghost:hover { -fx-background-color: -c-border-2; }
+
 /* ---------------------------------------------------------------- table -- */
 
 .file-table {

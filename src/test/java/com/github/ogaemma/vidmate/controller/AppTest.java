@@ -4,6 +4,7 @@ import com.github.ogaemma.vidmate.model.FileFacts;
 import com.github.ogaemma.vidmate.model.FileItem;
 import com.github.ogaemma.vidmate.model.Volume;
 import com.github.ogaemma.vidmate.service.DesktopService;
+import com.github.ogaemma.vidmate.service.FavouriteSearches;
 import com.github.ogaemma.vidmate.service.FileSearchService;
 import com.github.ogaemma.vidmate.service.PreviewService;
 import com.github.ogaemma.vidmate.service.SearchHistory;
@@ -47,6 +48,7 @@ abstract class AppTest extends FxTest {
     final List<String> opened = new CopyOnWriteArrayList<>();
     final ThemeService themeService = new ThemeService(new InMemoryPreferences());
     final SearchHistory searchHistory = new SearchHistory(new InMemoryPreferences());
+    final FavouriteSearches favouriteSearches = new FavouriteSearches(new InMemoryPreferences());
 
     FileSearchService searchService = new FileSearchService();
     PreviewService previewService = new PreviewService() {
@@ -102,7 +104,8 @@ abstract class AppTest extends FxTest {
         };
         root = onFx(() -> {
             var factory = new ControllerFactory(
-                    volumeService, themeService, searchService, searchHistory, previewService, desktopService);
+                    volumeService, themeService, searchService, searchHistory, favouriteSearches,
+                    previewService, desktopService);
             Parent view = ViewLoader.forView("main-view.fxml", factory).load();
             new Scene(view, 1300, 800);
             layOut(view); // tabs only react to being selected once they have a skin

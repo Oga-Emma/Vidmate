@@ -6,11 +6,13 @@ import com.github.ogaemma.vidmate.model.FileNames;
 import com.github.ogaemma.vidmate.model.SearchRequest;
 import com.github.ogaemma.vidmate.model.SearchScope;
 import com.github.ogaemma.vidmate.service.DesktopService;
+import com.github.ogaemma.vidmate.service.FavouriteSearches;
 import com.github.ogaemma.vidmate.service.FileSearchService;
 import com.github.ogaemma.vidmate.service.SearchHistory;
 import com.github.ogaemma.vidmate.service.SearchListener;
 import com.github.ogaemma.vidmate.service.VolumeService;
 import com.github.ogaemma.vidmate.view.BreadcrumbBar;
+import com.github.ogaemma.vidmate.view.FavouritesMenu;
 import com.github.ogaemma.vidmate.view.FileActions;
 import com.github.ogaemma.vidmate.view.FileNameCell;
 import com.github.ogaemma.vidmate.view.FileTableRow;
@@ -22,7 +24,7 @@ import javafx.animation.Timeline;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.ObjectBinding;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
@@ -68,6 +70,7 @@ public class ExplorerController implements FileActions {
     @FXML private Label folderSubtitleLabel;
 
     @FXML private TextField searchTextField;
+    @FXML private FavouritesMenu favouritesMenu;
     @FXML private CheckBox deepSearchCheck;
     @FXML private CheckBox videosOnlyCheck;
     @FXML private CheckBox newTabCheck;
@@ -83,6 +86,7 @@ public class ExplorerController implements FileActions {
 
     private final FileSearchService searchService;
     private final SearchHistory searchHistory;
+    private final FavouriteSearches favouriteSearches;
     private final DesktopService desktopService;
     private final Executor executor;
     private TabNavigator tabNavigator;
@@ -94,8 +98,8 @@ public class ExplorerController implements FileActions {
 
     private final ObjectBinding<SearchScope> searchScope;
 
-    /** What the results on screen were searched for, or empty while browsing. */
-    private final ReadOnlyStringWrapper shownQuery = new ReadOnlyStringWrapper("");
+    /** The search whose results are on screen, or null while browsing. */
+    private final ObjectProperty<SearchRequest> shownSearch = new SimpleObjectProperty<>();
 
     /** The search or folder listing filling the table; starting another one cancels it. */
     private Task<?> currentTask;
@@ -106,9 +110,11 @@ public class ExplorerController implements FileActions {
     private final PauseTransition progressBarDelay = new PauseTransition(PROGRESS_BAR_DELAY);
 
     ExplorerController(VolumeService volumeService, FileSearchService searchService,
-                       SearchHistory searchHistory, DesktopService desktopService, Executor executor) {
+                       SearchHistory searchHistory, FavouriteSearches favouriteSearches,
+                       DesktopService desktopService, Executor executor) {
         this.searchService = searchService;
         this.searchHistory = searchHistory;
+        this.favouriteSearches = favouriteSearches;
         this.desktopService = desktopService;
         this.executor = executor;
         this.searchScope = Bindings.createObjectBinding(
@@ -120,8 +126,8 @@ public class ExplorerController implements FileActions {
         this.tabNavigator = tabNavigator;
     }
 
-    ReadOnlyStringProperty shownQueryProperty() {
-        return shownQuery.getReadOnlyProperty();
+    ReadOnlyObjectProperty<SearchRequest> shownSearchProperty() {
+        return shownSearch;
     }
 
     /** Stops background work once this tab is closed. */
@@ -152,6 +158,9 @@ public class ExplorerController implements FileActions {
         for (Control control : List.of(searchTextField, deepSearchCheck, videosOnlyCheck, newTabCheck, searchButton)) {
             control.disableProperty().bind(nothingToSearch);
         }
+        favouritesMenu.show(favouriteSearches, Bindings.createObjectBinding(this::searchToSave,
+                searchTextField.textProperty(), deepSearchCheck.selectedProperty(),
+                videosOnlyCheck.selectedProperty(), searchScope, shownSearch), this::searchHereOrInNewTab);
     }
 
     private void initTable() {
@@ -250,15 +259,28 @@ public class ExplorerController implements FileActions {
     /** Searches the way the checkboxes next to the search box say. */
     @FXML
     private void handleSearch() {
-        var query = searchTextField.getText();
-        if (query.isBlank()) {
+        if (searchTextField.getText().isBlank()) {
             handleClearSearch();
-            return;
+        } else {
+            searchHereOrInNewTab(enteredSearch());
         }
+    }
 
+    private SearchRequest enteredSearch() {
         var deep = deepSearchCheck.isSelected();
-        searchHereOrInNewTab(
-                new SearchRequest(query, searchScope.get().rootsFor(deep), deep, videosOnlyCheck.isSelected()));
+        return new SearchRequest(
+                searchTextField.getText(), searchScope.get().rootsFor(deep), deep, videosOnlyCheck.isSelected());
+    }
+
+    /** What saving a favourite would save, or null if there is no search. */
+    private SearchRequest searchToSave() {
+        if (searchTextField.getText().isBlank()) return null;
+        var entered = enteredSearch();
+        var shown = shownSearch.get();
+        // A repeated search keeps its own places, whatever is checked now.
+        if (shown != null && shown.equals(new SearchRequest(
+                entered.query(), shown.roots(), entered.deep(), entered.videosOnly()))) return shown;
+        return entered.roots().isEmpty() ? null : entered;
     }
 
     private void searchHereOrInNewTab(SearchRequest request) {
@@ -400,7 +422,7 @@ public class ExplorerController implements FileActions {
     // ------------------------------------------------------- header
 
     private void showFolderHeader() {
-        shownQuery.set("");
+        shownSearch.set(null);
         if (currentFolders.get().size() == 1) {
             var folder = currentFolders.get().getFirst();
             folderTitleLabel.setText(FileNames.of(folder));
@@ -413,7 +435,7 @@ public class ExplorerController implements FileActions {
     }
 
     private void showSearchHeader(SearchRequest request) {
-        shownQuery.set(request.query().strip());
+        shownSearch.set(request);
         folderTitleLabel.setText("Results for “" + request.query() + "”");
         folderSubtitleLabel.setText(request.description());
         showBreadcrumb(true);
