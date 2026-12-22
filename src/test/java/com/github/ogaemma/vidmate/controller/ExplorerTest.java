@@ -106,6 +106,25 @@ class ExplorerTest extends AppTest {
     }
 
     @Test
+    void nameIsCentredNextToTheIcon() {
+        start();
+        openDriveA();
+
+        for (var name : List.of("clip 1.mkv", "Series")) {
+            double offCentre = onFx(() -> {
+                var row = row(name);
+                var icon = row.lookup(".file-icon");
+                var first = row.lookup(".file-name");
+                var last = row.lookup(".file-meta");
+                double textCentre = (first.localToScene(first.getBoundsInLocal()).getMinY()
+                        + last.localToScene(last.getBoundsInLocal()).getMaxY()) / 2;
+                return textCentre - icon.localToScene(icon.getBoundsInLocal()).getCenterY();
+            });
+            assertTrue(Math.abs(offCentre) < 1.5, name + " is off centre by " + offCentre);
+        }
+    }
+
+    @Test
     void columnHeadersSortWithinFilesAndFolders() {
         assertTrue(volumesFolder.resolve("A/clip 2.mkv").toFile().setLastModified(1_000_000));
         start();
