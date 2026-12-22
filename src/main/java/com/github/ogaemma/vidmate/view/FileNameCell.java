@@ -24,7 +24,8 @@ public class FileNameCell extends TableCell<FileItem, String> {
     private final Label name = new Label();
     private final Label details = new Label();
     private final StackPane arrow = new StackPane();
-    private final HBox row = new HBox(arrow, icon, new VBox(2, name, details));
+    private final VBox text = new VBox(2, name, details);
+    private final HBox row = new HBox(arrow, icon, text);
 
     private final ToIntFunction<FileItem> depth;
     private final Predicate<FileItem> expanded;
@@ -45,6 +46,7 @@ public class FileNameCell extends TableCell<FileItem, String> {
         name.getStyleClass().add("file-name");
         details.getStyleClass().add("file-meta");
         row.getStyleClass().add("file-cell");
+        text.getStyleClass().add("file-text");
     }
 
     @Override

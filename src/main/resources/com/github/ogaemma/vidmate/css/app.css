@@ -277,6 +277,7 @@
 .file-table .placeholder .label { -fx-text-fill: -c-subtle; }
 
 .file-cell { -fx-spacing: 8; -fx-alignment: center-left; }
+.file-text { -fx-alignment: center-left; } /* the row stretches it to its height */
 .folder-arrow { -fx-min-width: 20; -fx-max-width: 20; -fx-min-height: 32; -fx-max-height: 32; -fx-background-radius: 6; }
 .folder-arrow .ikonli-font-icon { -fx-icon-color: -c-subtle; }
 .folder-arrow:hover .ikonli-font-icon { -fx-icon-color: -c-text; }
